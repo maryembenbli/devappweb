@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau Tâches</title>
+  <style>
+    table, th, td {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 5px;
+      text-align: center;
+    }
+    button {
+      margin: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Tableau de Taches</h2>
+
+  <input type="text" id="taskInput" placeholder="Nouvelle tâche">
+  <button id="addTaskBtn">Ajouter Tache</button>
+
+  <table class="thead-dark" id="taskTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Tache</th>
+        <th>État</th>
+        <th>Éditer</th>
+        <th>Supprimer</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    // Liste 
+    let tasks = [
+      { name: "css", status: false },
+      { name: "python", status: true },
+      { name: "JavaScript", status: false }
+    ];
+
+    const tableBody = document.getElementById("taskTable").querySelector("tbody");
+    const taskInput = document.getElementById("taskInput");
+
+    function renderTable() {
+      let tableHTML = "";
+      tasks.forEach((task, index) => {
+        tableHTML += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${task.name}</td>
+            <td>${task.status ? "Terminée" : "En cours"}</td>
+            <td><button onclick="editTask(${index})">Éditer</button></td>
+            <td><button onclick="deleteTask(${index})">Supprimer</button></td>
+          </tr>
+        `;
+      });
+      tableBody.innerHTML = tableHTML;
+    }
+
+    document.getElementById("addTaskBtn").addEventListener("click", () => {
+      const taskName = taskInput.value.trim();
+      if (taskName) {
+        tasks.push({ name: taskName, status: false });
+        taskInput.value = "";
+        renderTable();
+      }
+    });
+
+    function editTask(index) {
+      const newtache = prompt("Modifier la tâche :", tasks[index].name);
+      if (newtache !== null) {
+        tasks[index].name = newtache;
+        renderTable();
+      }
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTable();
+    }
+
+    tableBody.addEventListener("click", (e) => {
+      const row = e.target.closest("tr");
+      if (!row) return;
+      const rowIndex = row.rowIndex - 1; 
+      if (e.target.tagName === "TD" && e.target.cellIndex === 1) {
+        tasks[rowIndex].status = !tasks[rowIndex].status;
+        renderTable();
+      }
+    });
+
+    renderTable();
+  </script>
+
+</body>
+</html>
